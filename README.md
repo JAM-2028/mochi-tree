@@ -1,53 +1,65 @@
-# MochiTree
+# Mochi Christmas Tree · 奶龙暗夜星空圣诞树
 
-一棵挂着 64 只麻薯青蛙的 3D 装置艺术页。单文件 HTML，打开就是极光穹顶、镜面湖与星光夜庭。
+一个可以转着看的 3D 奶龙圣诞树网页。本仓库基于 [xjsbx8/mochi-tree](https://github.com/xjsbx8/mochi-tree)（MIT）二次创作，做成**浪漫暗夜星空版**：黑蓝夜空、星云漂浮、相框里挂着真照片、大片雪花飘落、奶龙会左右摇摆加翻身。
 
-[![GitHub stars](https://img.shields.io/github/stars/xjsbx8/mochi-tree?style=flat-square&labelColor=0b0b0d&color=e6cfa3)](https://github.com/xjsbx8/mochi-tree/stargazers)
-[![License](https://img.shields.io/badge/license-MIT-e6cfa3?style=flat-square&labelColor=0b0b0d)](LICENSE)
+## 直接玩
 
-![MochiTree](docs/cover.jpg)
+1. 下载 / clone 本仓库
+2. 双击 `start-windows.bat`（macOS / Linux 用 `bash start.sh`）
+3. 浏览器会打开 `night.html`，跟着开屏动画进去就行
 
-## 亮点
+> 必须用本地 http 服务打开，直接双击 `night.html`（`file://`）浏览器不允许读同目录文件，会白屏。
 
-- **三段开幕**：蜡封贺卡启封 → 雾镜祝福（点任意处融雾入林）→ 星光树展开，全程可重播。
-- **64 只麻薯青蛙**：9 帧 360° 转台贴图 + 流变着色器，每只都有独立的呼吸、挤压与回弹。
-- **空间装置**：three.js 实时渲染极光穹顶、黑曜镜面湖、祖母绿星光树与满树玻璃彩球，12 座炉边座椅环绕。
-- **可玩**：挤料出麻薯、多米诺人浪、派对模式；射线拾取可直接戳肚子、拎起、拖拽。
-- **配色坞与铭牌**：左侧色板实时换装，左下角镌刻当前釉色与摆动幅度，一键自动演奏。
-- **中英切换**：右上角 EN / 中 一键切换，铭牌、提示、贺卡文案整站跟随。
-- **近乎无字**：全站靠光影、图标与 Web Audio 合成的拟音和钢片琴说话。
-- **可选手势**：接 MediaPipe Hands 用摄像头挥手控制（需 HTTPS 或 localhost）。
+## 两个入口
 
-## 从抖音来的朋友
+| 入口 | 说明 |
+| --- | --- |
+| `night.html` | 推荐。浪漫暗夜星空版，改动全部生效 |
+| `index.html` | 上游原版单文件（570KB，完整可直接跑），未经改动 |
 
-- 直接用电脑浏览器打开 **https://xjsbx8.github.io/mochi-tree/**（或本地打开 `index.html`）就能玩，不用注册、不装任何东西。
-- 开场先点蜡封启封贺卡，看到「Merry Christmas」那一屏后点任意处融雾入林，才进入主场景。
-- 拖动画面转视角，滚轮缩放，点麻薯肚子会陷下去，按住可以拎起来。
-- 手机端 3D 负载较重，建议用电脑看全效果。
-- 喜欢的话，点一下右上角的猫头图标（GitHub Star），或仓库右上角的 **Star**——这棵树能不能长到更多人的时间线里，就靠这一下。
+`night.html` 不另存一份大文件，而是在浏览器里把 `index.html` + `tools/night_ops.txt`（行级改动清单）合成出星空版，所以仓库里始终只有一份源码，改哪里一目了然。
 
-如果它让你多停了两秒，欢迎顺手 [点个 Star](https://github.com/xjsbx8/mochi-tree/stargazers)。
+## 操作
 
-## 运行
+- 拖拽 / SWAY 滑条：转视角
+- 滚轮：缩放
+- 按 `1` 树形、`2` 爱心、`3` 散开、`4` 星云、`5` 涡旋
+- 左下角调色盘切换配色
 
-```bash
-python3 -m http.server 8080   # 打开 http://localhost:8080
+## 相比上游改了什么
+
+- 背景换成暗夜星空黑（`#05070f`），去掉墙面拱肋纹样和地面光斑
+- 加一盏从头顶打下的暖柔光（SpotLight），夜空有光柱感
+- 雪花从 500 片加到 820 片，尺寸、透明度都加大
+- 星云形态的四个相框换成真实照片（改动地址在 `photos.js`，换成你自己的图只要改这个文件）
+- 奶龙：左右摇摆幅度加大 + 周期性翻身——小幅翻滚
+- 五形态（树 / 爱心 / 散开 / 星云 / 涡旋）镜头拉远，能看到全貌
+- 配色偏向香槟金 + 藕粉 + 暗蓝的浪漫调
+
+## 换成自己的照片
+
+编辑 `photos.js`，把四个地址换成你自己的图片直链（或把图片放进仓库、写成 `photos/p1.jpg` 这种相对路径）：
+
+```js
+window.MOCHI_PHOTOS = [
+  "photos/p1.jpg",
+  "photos/p2.jpg",
+  "photos/p3.jpg",
+  "photos/p4.jpg"
+];
 ```
 
-首次加载需联网取 three.js 与 MediaPipe 两个 CDN 资源。
+## 目录
 
-## 技术
+```
+index.html            上游原版单文件（Three.js 场景全在里面）
+night.html            暗夜星空版入口
+photos.js             四个相框里的照片
+start-windows.bat     Windows 一键启动
+start.sh              macOS / Linux 启动
+tools/night_ops.txt   行级改动清单（night.html 靠它合成星空版）
+```
 
-three.js r128 · Canvas 2D 转台图集 · 自定义 GLSL · Web Audio · MediaPipe Hands
+## 致谢 & 许可
 
-## 致谢
-
-这个项目在抖音被许多博主自发录屏、讲解、转发，才从一个人的深夜练习变成这么多人看到的一棵树。谢谢每一位愿意花几十秒把它拍下来、配上一句「这也太好看了」的人——你们的自来水，比任何投放都管用。
-
-也谢谢每一个点进来、戳了麻薯肚子、又把链接丢给朋友的人。
-
-如果你在抖音、小红书或 B 站发过相关内容，欢迎开个 Issue 留下链接，我会把致谢名单补到这里。
-
-## License
-
-MIT
+上游：[xjsbx8/mochi-tree](https://github.com/xjsbx8/mochi-tree)，MIT License。本仓库同样以 MIT 发布，见 `LICENSE`。
