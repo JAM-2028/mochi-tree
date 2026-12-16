@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>奶龙暗夜星空圣诞树 · Mochi Christmas Tree</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #05070f; overflow: hidden; }
+  #stage { border: 0; width: 100vw; height: 100vh; display: block; }
+  #hint { position: fixed; left: 0; right: 0; bottom: 18px; text-align: center;
+          font: 13px/1.6 "PingFang SC", "Microsoft YaHei", sans-serif; color: #cbb7a6; opacity: .75;
+          pointer-events: none; transition: opacity .6s ease; }
+</style>
+</head>
+<body>
+<div id="hint">正在加载圣诞树…</div>
+<script src="photos.js"></script>
+<script>
+// 用仓库里的原生 index.html（上游源码）+ tools/night_ops.txt（浪漫星夜改动）
+// 在浏览器里合成「暗夜星空」版本，避免仓库里再存一份 570KB 的大文件。
+(async function () {
+  const hint = document.getElementById('hint');
+  try {
+    const [baseRes, opsRes] = await Promise.all([
+      fetch('./index.html', { cache: 'no-cache' }),
+      fetch('./tools/night_ops.txt', { cache: 'no-cache' })
+    ]);
+    if (!baseRes.ok) throw new Error('读不到 index.html');
+    const base = (await baseRes.text()).replace(/\r\n/g, '\n');
+    const opsText = await opsRes.text();
+
+    const lines = base.split('\n');
+    const ops = [];
+    let cur = null;
+    for (const line of opsText.split('\n')) {
+      if (line.startsWith('@@OP ')) {
+        const [, a, b] = line.split(/\s+/);
+        cur = { a: +a, b: +b, t: [] };
+      } else if (line === '@@END@@') {
+        if (cur) { cur.t = cur.t.join('\n'); ops.push(cur); }
+        cur = null;
+      } else if (cur) {
+        cur.t.push(line);
+      }
+    }
+    if (!ops.length) throw new Error('改动清单为空');
+
+    const out = [];
+    let cursor = 0;
+    for (const op of ops) {
+      out.push(...lines.slice(cursor, op.a));
+      if (op.t) out.push(...op.t.split('\n'));
+      cursor = op.b;
+    }
+    out.push(...lines.slice(cursor));
+
+    const frame = document.createElement('iframe');
+    frame.id = 'stage';
+    frame.setAttribute('allow', 'fullscreen; autoplay');
+    frame.srcdoc = out.join('\n');
+    document.body.appendChild(frame);
+    hint.textContent = '拖动转视角 · 滚轮缩放 · 按 1–5 切换形态';
+    setTimeout(() => { hint.style.opacity = '0'; }, 12000);
+  } catch (err) {
+    hint.textContent = '加载失败：' + err.message + '（请用 http 服务打开，别用 file://）';
+    console.error(err);
+  }
+})();
+</script>
+</body>
+</html>
